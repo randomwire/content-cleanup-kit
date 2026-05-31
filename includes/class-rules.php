@@ -1,0 +1,82 @@
+<?php
+/**
+ * Content Cleanup Kit — Rule registry.
+ *
+ * Holds the catalogue of available rules and exposes the subset that the
+ * user has enabled in settings. New rules are registered in build_default();
+ * third-party rules can hook 'cck_register_rules'.
+ *
+ * @package content-cleanup-kit
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CCK_Rules {
+
+	/**
+	 * id => CCK_Rule, lazily built.
+	 *
+	 * @var array<string,CCK_Rule>|null
+	 */
+	protected static $rules = null;
+
+	/**
+	 * All registered rules, keyed by id.
+	 *
+	 * @return array<string,CCK_Rule>
+	 */
+	public static function all(): array {
+		if ( null === self::$rules ) {
+			self::$rules = array();
+			self::build_default();
+
+			/**
+			 * Register additional rules.
+			 *
+			 * @param string $registry The CCK_Rules class name for ::register().
+			 */
+			do_action( 'cck_register_rules' );
+		}
+		return self::$rules;
+	}
+
+	/**
+	 * Register a rule instance.
+	 */
+	public static function register( CCK_Rule $rule ): void {
+		if ( null === self::$rules ) {
+			self::$rules = array();
+		}
+		self::$rules[ $rule->get_id() ] = $rule;
+	}
+
+	/**
+	 * Get a single rule by id.
+	 */
+	public static function get( string $id ): ?CCK_Rule {
+		$all = self::all();
+		return $all[ $id ] ?? null;
+	}
+
+	/**
+	 * Rules the user has enabled in settings.
+	 *
+	 * @return array<string,CCK_Rule>
+	 */
+	public static function enabled(): array {
+		return array_filter(
+			self::all(),
+			function ( CCK_Rule $rule ) {
+				return CCK_Settings::is_rule_enabled( $rule->get_id() );
+			}
+		);
+	}
+
+	/**
+	 * Register the built-in rule set.
+	 */
+	protected static function build_default(): void {
+		self::register( new CCK_Rule_Bold() );
+		// Further rules are added here as milestones land.
+	}
+}

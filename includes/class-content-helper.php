@@ -1,0 +1,65 @@
+<?php
+/**
+ * Content Cleanup Kit — Shared content utilities.
+ *
+ * The hard rule across the whole plugin: content inside <code> and <pre>
+ * is never modified. Every rule masks those regions before detecting or
+ * fixing, then restores them afterwards.
+ *
+ * @package content-cleanup-kit
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CCK_Content_Helper {
+
+	/**
+	 * Replace every <code>…</code> and <pre>…</pre> block with an opaque
+	 * placeholder token so rule regexes can never see inside them.
+	 *
+	 * @param string $content Raw post content.
+	 * @param array  $map     Filled with token => original-block pairs (by reference).
+	 * @return string Masked content.
+	 */
+	public static function mask( string $content, array &$map ): string {
+		$map = array();
+		$i   = 0;
+
+		return (string) preg_replace_callback(
+			'#<(code|pre)\b[^>]*>[\s\S]*?</\1>#i',
+			function ( $m ) use ( &$map, &$i ) {
+				$token         = "\x01CCK{$i}\x01";
+				$map[ $token ] = $m[0];
+				$i++;
+				return $token;
+			},
+			$content
+		);
+	}
+
+	/**
+	 * Restore masked <code>/<pre> blocks.
+	 *
+	 * @param string $content Masked content.
+	 * @param array  $map     Token => original-block pairs from mask().
+	 * @return string
+	 */
+	public static function unmask( string $content, array $map ): string {
+		return empty( $map ) ? $content : strtr( $content, $map );
+	}
+
+	/**
+	 * Truncate a matched fragment to a short, single-line sample for display.
+	 *
+	 * @param string $fragment Matched HTML.
+	 * @param int    $length   Max characters.
+	 * @return string
+	 */
+	public static function sample( string $fragment, int $length = 120 ): string {
+		$fragment = trim( preg_replace( '/\s+/', ' ', $fragment ) );
+		if ( mb_strlen( $fragment ) > $length ) {
+			$fragment = mb_substr( $fragment, 0, $length - 1 ) . '…';
+		}
+		return $fragment;
+	}
+}

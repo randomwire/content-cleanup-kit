@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added — Milestone 1 (vertical slice)
+
+The full scan → review → apply pipeline, proven end-to-end through one rule
+(`<b>` → `<strong>`):
+
+- **Rule engine:** abstract `CCK_Rule`, the `CCK_Rules` registry, and
+  `CCK_Content_Helper` which masks `<code>`/`<pre>` so those regions are never
+  modified. First rule `CCK_Rule_Bold`, ported from `sample-scripts/bold-convert.php`.
+- **Scanner** (`CCK_Scanner`): batched, read-only scan of the in-scope posts,
+  emitting one finding per (post, rule).
+- **Fixer** (`CCK_Fixer`): applies rules and saves via `wp_update_post()` — the
+  recovery path is the native WordPress revision it creates. Also renders a
+  before/after diff for preview via `wp_text_diff()`.
+- **Admin UI** under Tools → Content Cleanup Kit: Dashboard, Review Queue, and
+  Settings tabs, built on the shared `scan-ui.js` review/apply engine and modal
+  adapted from Media Cleanup Kit. Review Queue scans, previews diffs on demand,
+  and applies fixes per-row or in bulk.
+- **Settings:** post types/statuses to scan and per-rule enable/disable.
+- `uninstall.php`: removes `cck_`-prefixed options/transients/user meta
+  (multisite-aware), honouring an opt-in `cck_preserve_data` flag.
+
 ## 0.1.0 - 2026-05-31
 
 Initial development scaffold. No end-user functionality yet — the scanner, rule

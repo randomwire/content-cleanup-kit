@@ -29,9 +29,12 @@ define( 'CCK_PLUGIN_FILE', __FILE__ );
 /**
  * Autoloader for Content Cleanup Kit classes.
  *
- * Maps the `CCK_` class prefix to files under includes/, e.g.
+ * Maps the `CCK_` class prefix to files under includes/:
  *   CCK_Scanner        → includes/class-scanner.php
- *   CCK_Rules_InlineStyles → includes/rules/class-inlinestyles.php
+ *   CCK_Rule_Bold      → includes/rules/class-bold.php       (concrete rules)
+ *   CCK_Admin_Page     → includes/admin/class-admin-page.php (admin page)
+ *   CCK_Tab_Review     → includes/admin/class-tab-review.php (admin tabs)
+ *   CCK_Rule / CCK_Tab → includes/class-rule.php / class-tab.php (base classes)
  */
 spl_autoload_register(
 	function ( $class ) {
@@ -39,13 +42,15 @@ spl_autoload_register(
 			return;
 		}
 
-		$relative = substr( $class, strlen( 'CCK_' ) );
-		$parts    = array_map( 'strtolower', explode( '_', $relative ) );
+		$parts = array_map( 'strtolower', explode( '_', substr( $class, 4 ) ) );
 
-		// CCK_Rules_* → includes/rules/class-*.php
-		if ( 'rules' === $parts[0] ) {
+		if ( count( $parts ) > 1 && 'rule' === $parts[0] ) {
+			// Concrete rule: CCK_Rule_Bold → includes/rules/class-bold.php
 			array_shift( $parts );
 			$file = CCK_PLUGIN_DIR . 'includes/rules/class-' . implode( '-', $parts ) . '.php';
+		} elseif ( 'admin' === $parts[0] || ( count( $parts ) > 1 && 'tab' === $parts[0] ) ) {
+			// Admin page + concrete tabs → includes/admin/class-*.php
+			$file = CCK_PLUGIN_DIR . 'includes/admin/class-' . implode( '-', $parts ) . '.php';
 		} else {
 			$file = CCK_PLUGIN_DIR . 'includes/class-' . implode( '-', $parts ) . '.php';
 		}
@@ -55,3 +60,7 @@ spl_autoload_register(
 		}
 	}
 );
+
+register_activation_hook( __FILE__, array( 'CCK_Plugin', 'on_activation' ) );
+
+add_action( 'plugins_loaded', array( 'CCK_Plugin', 'instance' ) );
