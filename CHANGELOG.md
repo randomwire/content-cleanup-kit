@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Milestone 2 (deprecated tags & headings)
+
+Nine new rules, all surfacing automatically in the Review Queue and Settings:
+
+- **Deprecated tags (SPEC §3.1):** `<i>`→`<em>`, `<strike>`→`<s>`,
+  `<acronym>`→`<abbr>` (all auto, sharing a new `CCK_Rule_Tag_Swap` base that
+  `<b>`→`<strong>` was refactored onto); `<u>` (review-only — flags but doesn't
+  guess intent); `<font>` (partial — strips the tag, drops color/size/face);
+  `<center>` → `<div style="text-align:center">`.
+- **Heading structure (SPEC §3.2):** strip redundant `<strong>`/`<b>` inside
+  h1–h6; remove empty headings; flag skipped heading levels (review-only).
+
 ### Added — Milestone 1 (vertical slice)
 
 The full scan → review → apply pipeline, proven end-to-end through one rule

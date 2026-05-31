@@ -76,7 +76,20 @@ class CCK_Rules {
 	 * Register the built-in rule set.
 	 */
 	protected static function build_default(): void {
+		// Deprecated tags (SPEC §3.1).
 		self::register( new CCK_Rule_Bold() );
+		self::register( new CCK_Rule_Italic() );
+		self::register( new CCK_Rule_Strike() );
+		self::register( new CCK_Rule_Underline() );
+		self::register( new CCK_Rule_Font() );
+		self::register( new CCK_Rule_Center() );
+		self::register( new CCK_Rule_Acronym() );
+
+		// Heading structure (SPEC §3.2).
+		self::register( new CCK_Rule_Heading_Strong() );
+		self::register( new CCK_Rule_Empty_Heading() );
+		self::register( new CCK_Rule_Heading_Skip() );
+
 		// Further rules are added here as milestones land.
 	}
 }
