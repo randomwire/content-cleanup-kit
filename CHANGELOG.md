@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Stray control characters: false positives and content corruption.** The
+  `<code>`/`<pre>` masking used the byte `\x01` to delimit its placeholder
+  tokens — but that byte is exactly what the control-character rule strips. So
+  any post containing a `<code>`/`<pre>` block was wrongly flagged (the
+  delimiters were counted as stray characters), and applying the fix stripped
+  the delimiters mid-pass, leaking raw placeholders (`CCK0`, `CCK1`…) into the
+  content and destroying the code block. Mask tokens are now delimited with a
+  Unicode private-use character (U+E000) that no rule touches.
+
 ### Performance
 
 - **Batched bulk apply.** Bulk apply previously sent one `admin-ajax` request per

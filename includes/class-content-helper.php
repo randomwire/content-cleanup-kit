@@ -54,7 +54,11 @@ class CCK_Content_Helper {
 		return (string) preg_replace_callback(
 			$pattern,
 			function ( $m ) use ( &$map, &$i, $prefix ) {
-				$token         = "\x01{$prefix}{$i}\x01";
+				// Delimit with a Unicode private-use character (U+E000), not a
+				// control byte: the control-character rule strips C0 controls, so
+				// a control-byte delimiter would be counted as a stray character
+				// (false positive) and stripped mid-fix (corrupting the token).
+				$token         = "\u{E000}{$prefix}{$i}\u{E000}";
 				$map[ $token ] = $m[0];
 				$i++;
 				return $token;
