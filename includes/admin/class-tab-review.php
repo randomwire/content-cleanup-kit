@@ -18,7 +18,7 @@ class CCK_Tab_Review extends CCK_Tab {
 	}
 
 	public function get_name(): string {
-		return __( 'Review Queue', 'content-cleanup-kit' );
+		return __( 'Scan Content', 'content-cleanup-kit' );
 	}
 
 	public function register_ajax_handlers(): void {
@@ -61,7 +61,7 @@ class CCK_Tab_Review extends CCK_Tab {
 		$total   = $scanner->get_total();
 		?>
 		<div class="cck-panel cck-scan-config" id="cck-review-config">
-			<h2 class="cck-panel-title"><?php esc_html_e( 'Review Queue', 'content-cleanup-kit' ); ?></h2>
+			<h2 class="cck-panel-title"><?php esc_html_e( 'Scan Content', 'content-cleanup-kit' ); ?></h2>
 			<p class="cck-panel-description description">
 				<?php esc_html_e( 'Scan your content for issues, preview each fix as a diff, then apply per row or in bulk. Each fix saves a restorable WordPress revision.', 'content-cleanup-kit' ); ?>
 			</p>
@@ -91,7 +91,7 @@ class CCK_Tab_Review extends CCK_Tab {
 	}
 
 	/**
-	 * Scan one batch and accumulate the dashboard summary.
+	 * Scan one batch of posts.
 	 */
 	public function ajax_scan(): void {
 		check_ajax_referer( CCK_Admin_Page::NONCE_ACTION, 'nonce' );
@@ -108,8 +108,6 @@ class CCK_Tab_Review extends CCK_Tab {
 		$batch_count = min( CCK_Scanner::BATCH_SIZE, max( 0, $total - $offset ) );
 		$processed   = $offset + $batch_count;
 		$done        = $processed >= $total;
-
-		$this->accumulate_summary( $offset, $processed, $findings, $done );
 
 		wp_send_json_success(
 			array(
@@ -167,47 +165,5 @@ class CCK_Tab_Review extends CCK_Tab {
 			wp_send_json_error( $result );
 		}
 		wp_send_json_success( $result );
-	}
-
-	/**
-	 * Maintain the rolling last-scan summary read by the Dashboard.
-	 *
-	 * Batches are disjoint by offset, so per-batch counts sum correctly.
-	 *
-	 * @param int   $offset    Batch start offset (0 resets the summary).
-	 * @param int   $processed Total posts processed so far.
-	 * @param array $findings  This batch's findings.
-	 * @param bool  $done      Whether the scan finished.
-	 */
-	private function accumulate_summary( int $offset, int $processed, array $findings, bool $done ): void {
-		if ( 0 === $offset ) {
-			$summary = array(
-				'scanned_at'        => time(),
-				'posts_scanned'     => 0,
-				'findings'          => 0,
-				'posts_with_issues' => 0,
-				'by_severity'       => array( 'critical' => 0, 'warning' => 0, 'info' => 0 ),
-				'complete'          => false,
-			);
-		} else {
-			$summary = get_option( CCK_Tab_Dashboard::LAST_SCAN_OPTION, array() );
-			$summary = is_array( $summary ) ? $summary : array();
-		}
-
-		$summary['posts_scanned'] = $processed;
-		$summary['findings']      = (int) ( $summary['findings'] ?? 0 ) + count( $findings );
-
-		$posts_seen = array();
-		foreach ( $findings as $f ) {
-			$posts_seen[ $f['post_id'] ] = true;
-			$sev = $f['severity'];
-			if ( isset( $summary['by_severity'][ $sev ] ) ) {
-				$summary['by_severity'][ $sev ]++;
-			}
-		}
-		$summary['posts_with_issues'] = (int) ( $summary['posts_with_issues'] ?? 0 ) + count( $posts_seen );
-		$summary['complete']          = $done;
-
-		update_option( CCK_Tab_Dashboard::LAST_SCAN_OPTION, $summary, false );
 	}
 }

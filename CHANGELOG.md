@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Removed the Dashboard tab (it added little over the scan view). **Scan Content**
+  (formerly "Review Queue") is now the default tab, followed by Settings.
+
 ### Added
 
-- Review Queue: filter the results table by **issue type** and by **severity**
+- Scan Content: filter the results table by **issue type** and by **severity**
   via dropdowns in the toolbar, alongside the existing status tabs and search
   (all combine). Implemented as a generic, multi-facet `facetFilters` option in
   the shared scan-UI engine (supports an explicit value order, used to keep

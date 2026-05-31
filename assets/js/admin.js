@@ -213,16 +213,6 @@
 			});
 		});
 
-		// Cross-tab links: any element with data-cck-goto="slug" jumps to that tab.
-		document.querySelectorAll('[data-cck-goto]').forEach(el => {
-			el.addEventListener('click', function (e) {
-				e.preventDefault();
-				const slug = this.getAttribute('data-cck-goto');
-				activateTab(slug);
-				history.replaceState(null, '', '#' + slug);
-			});
-		});
-
 		// Restore tab from URL hash.
 		const hash = window.location.hash.replace('#', '');
 		if (hash && document.getElementById('cck-tab-' + hash)) {

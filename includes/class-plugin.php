@@ -45,7 +45,7 @@ class CCK_Plugin {
 	 * Register the built-in workflow tabs, in display order.
 	 */
 	private function register_tabs(): void {
-		foreach ( array( new CCK_Tab_Dashboard(), new CCK_Tab_Review(), new CCK_Tab_Settings() ) as $tab ) {
+		foreach ( array( new CCK_Tab_Review(), new CCK_Tab_Settings() ) as $tab ) {
 			$this->tabs[ $tab->get_slug() ] = $tab;
 		}
 	}

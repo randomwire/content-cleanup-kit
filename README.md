@@ -8,7 +8,7 @@ It targets long-running blogs and sites that predate the block editor — conten
 
 ## How it works
 
-Every fix follows three principles: **never modify content without confirmation**, **always preview the change as a diff first**, and **always allow recovery**. A scan catalogues issues across your posts; the Review Queue lets you inspect each one as a side-by-side diff and apply it per row or in bulk. Each applied fix saves a native WordPress revision, so you can roll back from the standard post editor.
+Every fix follows three principles: **never modify content without confirmation**, **always preview the change as a diff first**, and **always allow recovery**. A scan catalogues issues across your posts; the Scan Content screen lets you inspect each one as a side-by-side diff and apply it per row or in bulk. Each applied fix saves a native WordPress revision, so you can roll back from the standard post editor.
 
 - **Read-only scanning** in AJAX batches, designed for large sites.
 - **Diff preview** for every fixable issue before you commit.
@@ -69,7 +69,7 @@ The rules implement the full catalogue described in [`SPEC.md`](SPEC.md).
 
 1. Download the latest `content-cleanup-kit-x.y.z.zip` from [Releases](https://github.com/randomwire/content-cleanup-kit/releases), or copy this plugin folder into `wp-content/plugins/`.
 2. Activate **Content Cleanup Kit** in the WordPress Plugins screen.
-3. Open `Tools > Content Cleanup Kit`, adjust scope in **Settings**, then run a scan from the **Review Queue**.
+3. Open `Tools > Content Cleanup Kit`, adjust scope in **Settings**, then run a scan from **Scan Content**.
 
 Updates are delivered through GitHub Releases via the bundled [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker).
 
@@ -84,7 +84,7 @@ Content Cleanup Kit modifies `post_content`. Scans are read-only and nothing cha
 - `includes/class-rule.php`, `class-rules.php` — the rule base class and registry.
 - `includes/rules/` — one class per issue rule (detection + optional fix).
 - `includes/class-scanner.php`, `class-fixer.php` — batched scanning and the apply/preview engine.
-- `includes/admin/` — the admin page and the Dashboard / Review Queue / Settings tabs.
+- `includes/admin/` — the admin page and the Scan Content / Settings tabs.
 - `assets/` — the shared scan-UI helper, confirmation modal, and CSS.
 - `SPEC.md` — the full design specification and rule roadmap.
 - `CHANGELOG.md` — development history.
