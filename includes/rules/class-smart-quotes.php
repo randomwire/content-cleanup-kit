@@ -3,9 +3,9 @@
  * Content Cleanup Kit — Rule: smart-quote consistency.
  *
  * Flags posts that mix straight (' ") and curly (‘ ’ “ ”) quotes, and
- * normalises them in one direction. The default is to straighten — straight
- * quotes give clean source and WordPress re-applies smart quotes on output via
- * wptexturize. The "smart" direction is a best-effort heuristic.
+ * normalises them in one direction. The default is to curl them (smart quotes),
+ * a best-effort heuristic; the alternative "straight" direction gives clean
+ * ASCII source that WordPress re-curls on output via wptexturize.
  *
  * Conversion runs on visible text only: <code>/<pre> blocks and all HTML tags
  * are masked first, so attribute delimiters are never touched.
@@ -28,7 +28,7 @@ class CCK_Rule_Smart_Quotes extends CCK_Rule {
 	}
 
 	public function get_description(): string {
-		return __( 'Normalise posts that mix straight and curly quotes. Default straightens them (WordPress re-curls on output); choose "smart" to curl instead. Runs on text only.', 'content-cleanup-kit' );
+		return __( 'Normalise posts that mix straight and curly quotes. Default converts to smart (curly) quotes; choose straight for clean ASCII source (WordPress re-curls on output). Runs on text only.', 'content-cleanup-kit' );
 	}
 
 	public function get_severity(): string {
@@ -44,10 +44,10 @@ class CCK_Rule_Smart_Quotes extends CCK_Rule {
 			'direction' => array(
 				'label'   => __( 'Normalise to', 'content-cleanup-kit' ),
 				'type'    => 'select',
-				'default' => 'straight',
+				'default' => 'smart',
 				'choices' => array(
-					'straight' => __( 'Straight quotes', 'content-cleanup-kit' ),
 					'smart'    => __( 'Smart (curly) quotes', 'content-cleanup-kit' ),
+					'straight' => __( 'Straight quotes', 'content-cleanup-kit' ),
 				),
 			),
 		);
@@ -86,7 +86,7 @@ class CCK_Rule_Smart_Quotes extends CCK_Rule {
 	}
 
 	public function fix( string $content, array $opts = array() ): ?string {
-		$direction = ( ( $opts['direction'] ?? 'straight' ) === 'smart' ) ? 'smart' : 'straight';
+		$direction = ( ( $opts['direction'] ?? 'smart' ) === 'straight' ) ? 'straight' : 'smart';
 
 		$code_map = array();
 		$tag_map  = array();

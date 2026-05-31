@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed the Dashboard tab (it added little over the scan view). **Scan Content**
   (formerly "Review Queue") is now the default tab, followed by Settings.
+- "Inconsistent quote characters" now defaults to **smart (curly) quotes**
+  (was straight); the straight option remains available per rule in Settings.
 
 ### Added
 
