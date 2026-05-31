@@ -21,9 +21,14 @@ class CCK_Tab_Review extends CCK_Tab {
 		return __( 'Scan Content', 'content-cleanup-kit' );
 	}
 
+	// How many findings the bulk apply sends per request. Grouped by post
+	// server-side, so a request touches at most this many posts.
+	const APPLY_BATCH = 20;
+
 	public function register_ajax_handlers(): void {
 		add_action( 'wp_ajax_cck_scan', array( $this, 'ajax_scan' ) );
 		add_action( 'wp_ajax_cck_apply', array( $this, 'ajax_apply' ) );
+		add_action( 'wp_ajax_cck_apply_batch', array( $this, 'ajax_apply_batch' ) );
 		add_action( 'wp_ajax_cck_preview', array( $this, 'ajax_preview' ) );
 	}
 
@@ -48,10 +53,12 @@ class CCK_Tab_Review extends CCK_Tab {
 			'cck-review',
 			'cckReview',
 			array(
-				'scanAction'    => 'cck_scan',
-				'applyAction'   => 'cck_apply',
-				'previewAction' => 'cck_preview',
-				'batchSize'     => CCK_Scanner::BATCH_SIZE,
+				'scanAction'       => 'cck_scan',
+				'applyAction'      => 'cck_apply',
+				'batchApplyAction' => 'cck_apply_batch',
+				'previewAction'    => 'cck_preview',
+				'batchSize'        => CCK_Scanner::BATCH_SIZE,
+				'applyBatch'       => self::APPLY_BATCH,
 			)
 		);
 	}
@@ -142,6 +149,53 @@ class CCK_Tab_Review extends CCK_Tab {
 			wp_send_json_error( $result );
 		}
 		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Apply a batch of findings in one request.
+	 *
+	 * Accepts `pairs`: a JSON array of [ post_id, rule_id ] tuples. Findings are
+	 * grouped by post so each post is updated once (one revision), and a result
+	 * is returned per "post_id-rule_id" key so the client can update each row.
+	 */
+	public function ajax_apply_batch(): void {
+		check_ajax_referer( CCK_Admin_Page::NONCE_ACTION, 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'content-cleanup-kit' ) ), 403 );
+		}
+
+		$raw   = isset( $_POST['pairs'] ) ? json_decode( wp_unslash( $_POST['pairs'] ), true ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$pairs = is_array( $raw ) ? $raw : array();
+
+		// Group rule ids by post id.
+		$by_post = array();
+		foreach ( $pairs as $pair ) {
+			if ( ! is_array( $pair ) || count( $pair ) < 2 ) {
+				continue;
+			}
+			$post_id = absint( $pair[0] );
+			$rule_id = sanitize_key( $pair[1] );
+			if ( $post_id && '' !== $rule_id ) {
+				$by_post[ $post_id ][] = $rule_id;
+			}
+		}
+
+		$fixer   = new CCK_Fixer();
+		$results = array();
+		foreach ( $by_post as $post_id => $rule_ids ) {
+			$rule_ids = array_values( array_unique( $rule_ids ) );
+			$result   = $fixer->apply( $post_id, $rule_ids );
+			$success  = ! empty( $result['success'] );
+			$message  = $result['message'] ?? '';
+			foreach ( $rule_ids as $rule_id ) {
+				$results[ $post_id . '-' . $rule_id ] = array(
+					'success' => $success,
+					'message' => $message,
+				);
+			}
+		}
+
+		wp_send_json_success( array( 'results' => $results ) );
 	}
 
 	/**

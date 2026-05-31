@@ -126,6 +126,16 @@
 
 		apply: {
 			action: config.applyAction,
+			// Per-row apply uses the single endpoint above; bulk apply batches
+			// many findings into one request (grouped by post server-side).
+			batchAction: config.batchApplyAction,
+			batchSize: config.applyBatch || 20,
+			getBatchParams: function (items) {
+				return { pairs: JSON.stringify(items.map(function (f) { return [f.post_id, f.rule_id]; })) };
+			},
+			readBatchResults: function (resp) {
+				return (resp.data && resp.data.results) || {};
+			},
 			canApply: function (f) { return !f._applied && f.auto_fixable !== 'no'; },
 			getParams: function (f) {
 				return { post_id: f.post_id, rule_ids: [f.rule_id] };

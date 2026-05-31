@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Performance
+
+- **Batched bulk apply.** Bulk apply previously sent one `admin-ajax` request per
+  finding, so applying hundreds of fixes meant hundreds of round-trips — which
+  on small servers (e.g. a Local dev site) saturates the PHP worker pool and
+  stalls. Bulk apply now sends up to 20 findings per request, grouped by post
+  server-side so each post is updated once, via a new `cck_apply_batch` endpoint.
+  The apply queue also advances whether a request resolves or rejects, so one
+  bad chunk can no longer freeze the whole run. Per-row apply is unchanged.
+- Disabled WordPress Heartbeat on the Content Cleanup Kit screen (no editor here)
+  so its periodic requests stop competing for PHP workers during scan/apply.
+
 ### Changed
 
 - Removed the Dashboard tab (it added little over the scan view). **Scan Content**

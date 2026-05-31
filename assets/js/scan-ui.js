@@ -895,6 +895,20 @@
 			doApply(item).then(updateBannerForBulk);
 		}
 
+		// Apply a single result to a row (status badge, item mutation, log).
+		function applyResult(item, isSuccess, msg, data) {
+			if (!isSuccess) {
+				setRowState(item, 'error', msg);
+				if (cfg.apply.updateItem) cfg.apply.updateItem(item, { success: false, message: msg });
+				appendLog(applyLogEl, 'error', (item.post_title || cfg.rowKey(item)) + ' — ' + msg);
+			} else {
+				setRowState(item, 'applied');
+				if (cfg.apply.updateItem) cfg.apply.updateItem(item, Object.assign({ success: true }, data || {}));
+				appendLog(applyLogEl, 'success', (item.post_title || cfg.rowKey(item)) + ' — applied');
+			}
+			updateRowInPlace(item);
+		}
+
 		function doApply(item) {
 			setRowState(item, 'applying');
 			updateRowInPlace(item);
@@ -917,23 +931,36 @@
 				const msg = cfg.apply.errorMessage
 					? cfg.apply.errorMessage(resp, item)
 					: defaultMsg;
-
-				if (!isSuccess) {
-					setRowState(item, 'error', msg);
-					if (cfg.apply.updateItem) cfg.apply.updateItem(item, { success: false, message: msg });
-					appendLog(applyLogEl, 'error', (item.post_title || cfg.rowKey(item)) + ' — ' + msg);
-				} else {
-					setRowState(item, 'applied');
-					if (cfg.apply.updateItem) cfg.apply.updateItem(item, Object.assign({ success: true }, resp.data || {}));
-					appendLog(applyLogEl, 'success', (item.post_title || cfg.rowKey(item)) + ' — applied');
-				}
-				updateRowInPlace(item);
+				applyResult(item, isSuccess, msg, resp.data || {});
 				renderSummary();
 				renderToolbar();
 			}).catch(function (err) {
-				setRowState(item, 'error', err.message);
-				appendLog(applyLogEl, 'error', (item.post_title || cfg.rowKey(item)) + ' — ' + err.message);
-				updateRowInPlace(item);
+				applyResult(item, false, err.message);
+				renderSummary();
+			});
+		}
+
+		// Apply a chunk of items in a single batched request. The server returns
+		// data.results keyed by rowKey; each row is updated from its own result.
+		function doApplyBatch(chunk) {
+			chunk.forEach(function (item) { setRowState(item, 'applying'); updateRowInPlace(item); });
+
+			return post(cfg.apply.batchAction, cfg.apply.getBatchParams(chunk)).then(function (resp) {
+				const results = (cfg.apply.readBatchResults
+					? cfg.apply.readBatchResults(resp, chunk)
+					: (resp.data && resp.data.results)) || {};
+				chunk.forEach(function (item) {
+					const r = results[cfg.rowKey(item)];
+					if (r) {
+						applyResult(item, !!r.success, r.message || 'Apply failed', r);
+					} else {
+						applyResult(item, false, 'No result returned for this item.');
+					}
+				});
+				renderSummary();
+				renderToolbar();
+			}).catch(function (err) {
+				chunk.forEach(function (item) { applyResult(item, false, err.message); });
 				renderSummary();
 			});
 		}
@@ -1041,13 +1068,31 @@
 				renderSelectAllBanner();
 				return;
 			}
+
+			// Batched path: send a chunk in one request when the module opts in.
+			const useBatch = cfg.apply.batchAction && cfg.apply.getBatchParams && (cfg.apply.batchSize || 1) > 1;
+			if (useBatch) {
+				const chunk = state.applyQueue.splice(0, cfg.apply.batchSize);
+				const afterChunk = function () {
+					state.applyDoneForRun += chunk.length;
+					updateBannerForBulk();
+					chunk.forEach(function (it) { state.selection.delete(cfg.rowKey(it)); });
+					setTimeout(processApplyQueue, 50);
+				};
+				// .then(fn, fn): advance the queue whether the request resolved or
+				// rejected, so one bad chunk can't freeze the whole run.
+				doApplyBatch(chunk).then(afterChunk, afterChunk);
+				return;
+			}
+
 			const item = state.applyQueue.shift();
-			doApply(item).then(function () {
+			const afterItem = function () {
 				state.applyDoneForRun++;
 				updateBannerForBulk();
 				state.selection.delete(cfg.rowKey(item));
 				setTimeout(processApplyQueue, 50);
-			});
+			};
+			doApply(item).then(afterItem, afterItem);
 		}
 
 		// ── CSV export ───────────────────────────────────────────────────
