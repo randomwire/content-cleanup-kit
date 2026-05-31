@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- "Arbitrary inline colours" can now **strip the colour** automatically, not just
+  flag it. A per-rule strategy (Settings) chooses **Strip the colour** (default —
+  removes the `color` declaration, keeps other styles and `background-color`, and
+  drops the `style` attribute if it empties) or **Flag for review only** (the
+  previous behaviour).
+
 ## 0.2.0 - 2026-05-31
 
 First functional release: the full rule catalogue plus the scan → review → apply
