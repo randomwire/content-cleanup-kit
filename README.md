@@ -4,7 +4,7 @@ Content Cleanup Kit is a WordPress admin plugin that audits, reports on, and saf
 
 It targets long-running blogs and sites that predate the block editor — content written in the Classic Editor, imported from other platforms, or copy-pasted out of word processors and other websites. It adds a single admin page at `Tools > Content Cleanup Kit` with a **scan → review → apply** workflow.
 
-> **Status: beta (0.2.0).** The full rule catalogue and the scan → review → apply workflow are working. Back up your database and test on a staging site before running it against production content.
+> **Status: beta (0.3.0).** The full rule catalogue and the scan → review → apply workflow are working. Back up your database and test on a staging site before running it against production content.
 
 ## How it works
 
