@@ -34,6 +34,3 @@ build.sh
 # Plan/spec artifacts (sometimes generated locally)
 .plans/
 SPEC.md
-
-# Proof-of-concept WP-CLI scripts — dev reference only, not shipped
-sample-scripts/
