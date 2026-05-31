@@ -138,6 +138,7 @@
 			'<p class="cck-scan-summary"></p>' +
 			'<div class="cck-scan-results-toolbar"></div>' +
 			'<div class="cck-scan-pagination-top"></div>' +
+			'<div class="cck-scan-selectall" style="display:none;"></div>' +
 			'<table class="widefat striped cck-scan-table"><thead></thead><tbody></tbody></table>' +
 			'<div class="cck-scan-pagination-bottom"></div>' +
 			'<details class="cck-scan-apply-log-wrap" style="display:none;margin-top:12px;">' +
@@ -150,6 +151,7 @@
 		const toolbarEl      = containers.results.querySelector('.cck-scan-results-toolbar');
 		const paginationTop  = containers.results.querySelector('.cck-scan-pagination-top');
 		const paginationBot  = containers.results.querySelector('.cck-scan-pagination-bottom');
+		const selectAllEl    = containers.results.querySelector('.cck-scan-selectall');
 		const tableEl        = containers.results.querySelector('.cck-scan-table');
 		const tableHead      = tableEl.querySelector('thead');
 		const tableBody      = tableEl.querySelector('tbody');
@@ -319,6 +321,7 @@
 				a.addEventListener('click', function (e) {
 					e.preventDefault();
 					state.currentFilter = a.dataset.filter;
+					state.selectAllMatching = false;
 					state.page = 1;
 					render();
 				});
@@ -327,6 +330,7 @@
 			toolbarEl.querySelectorAll('.cck-scan-facet').forEach(function (sel) {
 				sel.addEventListener('change', function () {
 					state.facetValues[sel.dataset.facetField] = sel.value;
+					state.selectAllMatching = false;
 					state.page = 1;
 					render();
 				});
@@ -337,6 +341,7 @@
 			if (searchInput && searchBtn) {
 				const doSearch = function () {
 					state.searchQuery = searchInput.value;
+					state.selectAllMatching = false;
 					state.page = 1;
 					render();
 				};
@@ -621,6 +626,55 @@
 			summaryEl.innerHTML = summary;
 		}
 
+		// ── Render: "select all across pages" banner ─────────────────────
+		function renderSelectAllBanner() {
+			if (!cfg.apply) { selectAllEl.style.display = 'none'; return; }
+
+			const filteredSelectable = getFilteredItems().filter(canSelectRow);
+			const M = filteredSelectable.length;
+			const pageSelectable = getCurrentPageItems().filter(canSelectRow);
+
+			// Nothing worth offering: no selectable matches, or they all fit on
+			// this page (the header checkbox already covers that case).
+			if (M === 0 || M <= pageSelectable.length) {
+				selectAllEl.style.display = 'none';
+				return;
+			}
+
+			let html = '';
+			if (state.selectAllMatching) {
+				html = '<span>' + esc('All ' + M + ' matching item' + (M !== 1 ? 's' : '') + ' are selected.') + '</span> ' +
+					'<button type="button" class="button-link cck-scan-selectall-link" data-action="clear">' + esc('Clear selection') + '</button>';
+			} else {
+				const allPageSelected = pageSelectable.length > 0 && pageSelectable.every(function (item) {
+					return state.selection.has(cfg.rowKey(item));
+				});
+				if (!allPageSelected) {
+					selectAllEl.style.display = 'none';
+					return;
+				}
+				html = '<span>' + esc('All ' + pageSelectable.length + ' item' + (pageSelectable.length !== 1 ? 's' : '') + ' on this page are selected.') + '</span> ' +
+					'<button type="button" class="button-link cck-scan-selectall-link" data-action="all">' + esc('Select all ' + M + ' matching items') + '</button>';
+			}
+
+			selectAllEl.innerHTML = html;
+			selectAllEl.style.display = '';
+
+			const link = selectAllEl.querySelector('.cck-scan-selectall-link');
+			if (link) {
+				link.addEventListener('click', function () {
+					if (link.dataset.action === 'all') {
+						filteredSelectable.forEach(function (item) { state.selection.add(cfg.rowKey(item)); });
+						state.selectAllMatching = true;
+					} else {
+						state.selection.clear();
+						state.selectAllMatching = false;
+					}
+					render();
+				});
+			}
+		}
+
 		// ── Render: orchestrator ─────────────────────────────────────────
 		function render() {
 			// Preserve focus + caret in any inline input (search box / page-input)
@@ -648,6 +702,7 @@
 			renderToolbar();
 			renderTableHead();
 			renderTableBody();
+			renderSelectAllBanner();
 			renderPagination();
 
 			if (restoreSelector) {
@@ -934,6 +989,7 @@
 			state.applyAbort = false;
 			state.applyTotalForRun = items.length;
 			state.applyDoneForRun = 0;
+			state.selectAllMatching = false; // mode consumed once we start applying.
 			applyLogWrap.style.display = '';
 			showApplyBanner();
 			processApplyQueue();
@@ -975,12 +1031,14 @@
 				state.applyQueue = [];
 				hideApplyBanner();
 				renderSummary();
+				renderSelectAllBanner();
 				return;
 			}
 			if (state.applyQueue.length === 0) {
 				hideApplyBanner();
 				renderSummary();
 				renderToolbar();
+				renderSelectAllBanner();
 				return;
 			}
 			const item = state.applyQueue.shift();

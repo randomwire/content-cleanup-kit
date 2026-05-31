@@ -1138,3 +1138,19 @@ body.cck-modal-open {
 
 /* Issue-type facet dropdown in the results toolbar. */
 .cck-scan-facet { margin-right: 8px; max-width: 280px; }
+
+/* "Select all across pages" banner (shown above the results table). */
+.cck-scan-selectall {
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	padding: 8px 12px;
+	margin: 0 0 8px;
+	text-align: center;
+	font-size: 13px;
+}
+.cck-scan-selectall-link {
+	margin-left: 6px;
+	font-weight: 600;
+	cursor: pointer;
+}

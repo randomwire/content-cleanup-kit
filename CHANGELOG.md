@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Scan Content: **select all matching items across every page**. Ticking the
+  header checkbox now offers a banner — "All N on this page are selected. Select
+  all M matching items" — that selects every auto-fixable finding matching the
+  current filters (with a "Clear selection" counterpart). Wires up the
+  previously-dormant `selectAllMatching` flag in the shared scan-UI engine.
 - Scan Content: filter the results table by **issue type** and by **severity**
   via dropdowns in the toolbar, alongside the existing status tabs and search
   (all combine). Implemented as a generic, multi-facet `facetFilters` option in
