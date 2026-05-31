@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Milestone 4 (structural & encoding)
+
+Nine new rules (catalogue now 28):
+
+- **Structural (SPEC §3.6):** deprecated `<a name>` → `id`; empty `<p>&nbsp;</p>`
+  spacer paragraphs removed; nested `<p>` and block-in-inline elements flagged
+  (review-only); attribute-less empty `<div>`/`<span>` removed.
+- **Encoding (SPEC §3.7):** mojibake repair (`Ã©`→`é`, `â€™`→`’`… via a generated
+  corruption map, partial + always previewed); typographic entities
+  (`&#8217;`, `&mdash;`, `&copy;`…) → real characters, preserving `&amp;`/`&lt;`/
+  `&gt;`/`&quot;`; stray null/control bytes stripped; smart-quote consistency
+  with a straight/curly direction option.
+- Added a tag-masking helper (`CCK_Content_Helper::mask_tags`) so text rewrites
+  like smart-quote normalisation never touch HTML attribute values.
+
 ### Added — Milestone 3 (links & inline styles)
 
 Nine new rules plus the first per-rule fix-strategy settings:

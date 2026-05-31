@@ -103,6 +103,19 @@ class CCK_Rules {
 		self::register( new CCK_Rule_Style_Font_Size() );
 		self::register( new CCK_Rule_Small_Tag() );
 
+		// Structural issues (SPEC §3.6).
+		self::register( new CCK_Rule_Anchor_Name() );
+		self::register( new CCK_Rule_Nbsp_Paragraph() );
+		self::register( new CCK_Rule_Nested_Paragraph() );
+		self::register( new CCK_Rule_Block_In_Inline() );
+		self::register( new CCK_Rule_Empty_Element() );
+
+		// Encoding & characters (SPEC §3.7).
+		self::register( new CCK_Rule_Mojibake() );
+		self::register( new CCK_Rule_Entities() );
+		self::register( new CCK_Rule_Control_Chars() );
+		self::register( new CCK_Rule_Smart_Quotes() );
+
 		// Further rules are added here as milestones land.
 	}
 }

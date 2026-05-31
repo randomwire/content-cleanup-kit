@@ -22,13 +22,39 @@ class CCK_Content_Helper {
 	 * @return string Masked content.
 	 */
 	public static function mask( string $content, array &$map ): string {
+		return self::mask_with( $content, '#<(code|pre)\b[^>]*>[\s\S]*?</\1>#i', $map, 'CCK' );
+	}
+
+	/**
+	 * Replace every HTML tag (<…>) with an opaque placeholder, so a rule that
+	 * rewrites text (e.g. smart quotes) cannot corrupt attribute values. Run
+	 * after mask() to also keep <code>/<pre> contents out of reach.
+	 *
+	 * @param string $content Content (typically already code/pre-masked).
+	 * @param array  $map     Filled with token => original-tag pairs (by reference).
+	 * @return string
+	 */
+	public static function mask_tags( string $content, array &$map ): string {
+		return self::mask_with( $content, '/<[^>]+>/', $map, 'CCKT' );
+	}
+
+	/**
+	 * Replace all matches of $pattern with opaque placeholder tokens.
+	 *
+	 * @param string $content Content to mask.
+	 * @param string $pattern Regex to mask.
+	 * @param array  $map     Filled with token => original pairs (by reference).
+	 * @param string $prefix  Token prefix (kept distinct per mask type).
+	 * @return string
+	 */
+	private static function mask_with( string $content, string $pattern, array &$map, string $prefix ): string {
 		$map = array();
 		$i   = 0;
 
 		return (string) preg_replace_callback(
-			'#<(code|pre)\b[^>]*>[\s\S]*?</\1>#i',
-			function ( $m ) use ( &$map, &$i ) {
-				$token         = "\x01CCK{$i}\x01";
+			$pattern,
+			function ( $m ) use ( &$map, &$i, $prefix ) {
+				$token         = "\x01{$prefix}{$i}\x01";
 				$map[ $token ] = $m[0];
 				$i++;
 				return $token;
@@ -38,10 +64,10 @@ class CCK_Content_Helper {
 	}
 
 	/**
-	 * Restore masked <code>/<pre> blocks.
+	 * Restore tokens replaced by mask()/mask_tags().
 	 *
 	 * @param string $content Masked content.
-	 * @param array  $map     Token => original-block pairs from mask().
+	 * @param array  $map     Token => original pairs.
 	 * @return string
 	 */
 	public static function unmask( string $content, array $map ): string {
