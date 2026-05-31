@@ -1,7 +1,8 @@
 /* Content Cleanup Kit — Unified Admin Styles */
 
 #cck-app {
-	max-width: 1200px;
+	/* Fill the available admin width; the Review Queue table benefits from it. */
+	max-width: none;
 }
 
 /* ── Tab navigation (left sidebar) ── */
@@ -728,6 +729,13 @@ button:disabled {
 .cck-scan-pagination-top,
 .cck-scan-pagination-bottom {
 	margin: 8px 0;
+}
+
+/* Page-number input: wide enough for the value plus the number spinner. */
+.cck-scan-current-page {
+	width: 60px;
+	text-align: center;
+	padding-right: 4px;
 }
 
 .cck-scan-pagination-top .displaying-num,
