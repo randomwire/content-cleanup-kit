@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Milestone 5 (external resources & accessibility)
+
+Six new rules — this completes the SPEC §3 catalogue (34 rules):
+
+- **External resources (SPEC §3.8):** upgrade insecure http:// iframes to https;
+  modernise legacy YouTube embeds ([youtube] shortcodes → responsive iframe,
+  and existing YouTube iframes get https + lazy-load with the obsolete wmode
+  parameter dropped); flag hotlinked external images for review.
+- **Accessibility (SPEC §3.9):** flag images with missing/empty alt text, links
+  with generic anchor text ("click here", "read more"…), and tables lacking a
+  header row or scope attributes — all review-only.
+
 ### Added — Milestone 4 (structural & encoding)
 
 Nine new rules (catalogue now 28):

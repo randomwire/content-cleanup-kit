@@ -42,7 +42,23 @@ Each rule carries a severity (info / warning / critical) and is either auto-fixa
 - Flag arbitrary inline `color` and `font-size` for review
 - Convert `<p><small>…</small></p>` to `<p class="has-small-font-size">`
 
-More rules — structural fixes, encoding/mojibake repair, external-resource and accessibility checks — are on the roadmap in [`SPEC.md`](SPEC.md).
+### Structural issues
+- Convert deprecated `<a name>` anchors to `id`
+- Remove `<p>&nbsp;</p>` spacer paragraphs and attribute-less empty `<div>`/`<span>`
+- Flag nested `<p>` and block-in-inline elements for review
+
+### Encoding & characters
+- Repair mojibake (`Ã©` → `é`, `â€™` → `'`) from bad migrations
+- Convert typographic entities (`&#8217;`, `&mdash;`…) to real characters
+- Strip stray null bytes and control characters
+- Normalise mixed straight/curly quotes
+
+### External resources & accessibility
+- Upgrade insecure `http://` iframes to `https://`
+- Modernise legacy YouTube embeds (`[youtube]` shortcodes and old iframes)
+- Flag hotlinked external images, images missing `alt` text, generic link text ("click here"), and tables without headers
+
+The rules implement the full catalogue described in [`SPEC.md`](SPEC.md).
 
 ## Requirements
 

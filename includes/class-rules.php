@@ -116,6 +116,16 @@ class CCK_Rules {
 		self::register( new CCK_Rule_Control_Chars() );
 		self::register( new CCK_Rule_Smart_Quotes() );
 
+		// External resources (SPEC §3.8).
+		self::register( new CCK_Rule_Iframe_Http() );
+		self::register( new CCK_Rule_Youtube_Embed() );
+		self::register( new CCK_Rule_Hotlink_Image() );
+
+		// Accessibility (SPEC §3.9).
+		self::register( new CCK_Rule_Img_Alt() );
+		self::register( new CCK_Rule_Generic_Link() );
+		self::register( new CCK_Rule_Table_Headers() );
+
 		// Further rules are added here as milestones land.
 	}
 }
