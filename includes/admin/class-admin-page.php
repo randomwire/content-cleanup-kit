@@ -67,6 +67,11 @@ class CCK_Admin_Page {
 	 * Enqueue shared assets, localize, then each tab's assets.
 	 */
 	private function enqueue_assets(): void {
+		// This screen has no editor, so WordPress Heartbeat does nothing useful
+		// here — and on small servers its periodic admin-ajax requests compete
+		// with our scan/apply requests for PHP workers. Drop it on this page.
+		wp_deregister_script( 'heartbeat' );
+
 		wp_enqueue_style(
 			'cck-admin',
 			CCK_PLUGIN_URL . 'assets/css/admin.css',
