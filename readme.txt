@@ -5,7 +5,7 @@ Tags: cleanup, html, content, accessibility, migration
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Content inside `<code>` and `<pre>` is never modified under any circumstances. P
 By default, deleting the plugin removes everything it created — custom tables, options, stored backups, change log, scheduled events. If you want to keep your data for a later reinstall, enable **Preserve data on uninstall** in the settings before deleting.
 
 == Changelog ==
+
+= 0.2.0 =
+* First functional release (beta). Adds the full rule catalogue (34 rules across deprecated tags, headings, links, inline styles, structural issues, encoding/mojibake, external resources, and accessibility) and the scan → review → apply workflow: batched scanning, diff previews, per-row and bulk apply (each fix saves a WordPress revision), an issue-type/severity filterable results table with select-all-across-pages, per-rule settings with a post-exclusion safe list, and CSV export.
 
 = 0.1.0 =
 * Initial development scaffold: plugin bootstrap, class autoloader, and the GitHub-Releases auto-update pipeline. Scanner, rules, and admin UI are in active development per the project specification.

@@ -3,7 +3,7 @@
  * Plugin Name:       Content Cleanup Kit
  * Plugin URI:        https://github.com/randomwire/content-cleanup-kit
  * Description:       Audits, reports on, and safely fixes accumulated HTML debt in post content — deprecated tags, junk inline styles, unsafe links, encoding corruption, and more — with preview-before-commit and per-post rollback.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            David Gilbert
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/includes/updater.php';
 randomwire_init_github_updater( __FILE__ );
 
-define( 'CCK_VERSION', '0.1.0' );
+define( 'CCK_VERSION', '0.2.0' );
 define( 'CCK_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CCK_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'CCK_PLUGIN_FILE', __FILE__ );
