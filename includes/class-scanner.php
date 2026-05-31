@@ -81,7 +81,9 @@ class CCK_Scanner {
 				$findings[] = array(
 					'id'           => $post_id . '-' . $rule->get_id(),
 					'post_id'      => $post_id,
-					'post_title'   => get_the_title( $post ),
+					// Decode entities (wptexturize on the_title turns … and ' into
+					// &#8230;/&#8217;) so the JS layer can escape real characters.
+					'post_title'   => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
 					'edit_link'    => get_edit_post_link( $post_id, 'raw' ),
 					'view_link'    => get_permalink( $post_id ),
 					'rule_id'      => $rule->get_id(),

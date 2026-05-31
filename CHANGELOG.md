@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Review Queue post titles showing raw HTML entities (e.g. `&#8230;`, `&#8217;`)
+  instead of the real characters. `get_the_title()` is texturized via the
+  `the_title` filter; the scanner now decodes entities before the title is
+  passed to the JS layer (which re-escapes it safely).
+
 ### Added — Milestone 2 (deprecated tags & headings)
 
 Nine new rules, all surfacing automatically in the Review Queue and Settings:
