@@ -25,7 +25,7 @@ class CCK_Rule_Strike extends CCK_Rule_Tag_Swap {
 	}
 
 	public function get_name(): string {
-		return __( '<strike> → <s>', 'content-cleanup-kit' );
+		return __( 'Convert <strike> to <s>', 'content-cleanup-kit' );
 	}
 
 	public function get_description(): string {

@@ -20,7 +20,7 @@ class CCK_Rule_Center extends CCK_Rule {
 	}
 
 	public function get_name(): string {
-		return __( '<center> tags', 'content-cleanup-kit' );
+		return __( 'Replace deprecated <center> tags', 'content-cleanup-kit' );
 	}
 
 	public function get_description(): string {

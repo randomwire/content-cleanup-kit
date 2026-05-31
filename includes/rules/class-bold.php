@@ -26,7 +26,7 @@ class CCK_Rule_Bold extends CCK_Rule_Tag_Swap {
 	}
 
 	public function get_name(): string {
-		return __( '<b> → <strong>', 'content-cleanup-kit' );
+		return __( 'Convert <b> to <strong>', 'content-cleanup-kit' );
 	}
 
 	public function get_description(): string {

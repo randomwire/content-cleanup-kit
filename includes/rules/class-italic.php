@@ -28,7 +28,7 @@ class CCK_Rule_Italic extends CCK_Rule_Tag_Swap {
 	}
 
 	public function get_name(): string {
-		return __( '<i> → <em>', 'content-cleanup-kit' );
+		return __( 'Convert <i> to <em>', 'content-cleanup-kit' );
 	}
 
 	public function get_description(): string {

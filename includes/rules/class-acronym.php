@@ -25,7 +25,7 @@ class CCK_Rule_Acronym extends CCK_Rule_Tag_Swap {
 	}
 
 	public function get_name(): string {
-		return __( '<acronym> → <abbr>', 'content-cleanup-kit' );
+		return __( 'Convert <acronym> to <abbr>', 'content-cleanup-kit' );
 	}
 
 	public function get_description(): string {

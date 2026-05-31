@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of the real characters. `get_the_title()` is texturized via the
   `the_title` filter; the scanner now decodes entities before the title is
   passed to the JS layer (which re-escapes it safely).
+- Review Queue "Issue" column showing only `→` for the tag-conversion rules:
+  the scanner ran the rule name through `wp_strip_all_tags()`, which deleted the
+  literal `<b>`/`<strong>` from labels like "`<b> → <strong>`". The name is now
+  passed through unmodified (the JS escapes it). Rule names were also reworded
+  to be self-explanatory ("Convert &lt;b&gt; to &lt;strong&gt;", etc.).
 
 ### Added — Milestone 2 (deprecated tags & headings)
 

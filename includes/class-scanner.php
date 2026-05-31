@@ -87,7 +87,10 @@ class CCK_Scanner {
 					'edit_link'    => get_edit_post_link( $post_id, 'raw' ),
 					'view_link'    => get_permalink( $post_id ),
 					'rule_id'      => $rule->get_id(),
-					'rule_name'    => wp_strip_all_tags( $rule->get_name() ),
+					// Raw name (may contain literal <b>/<strong> etc.); the JS layer
+					// escapes it. Do NOT strip tags here — that would delete the tag
+					// names from the rule label.
+					'rule_name'    => $rule->get_name(),
 					'severity'     => $rule->get_severity(),
 					'auto_fixable' => $rule->get_auto_fixable(),
 					'requires_review' => $rule->requires_review(),

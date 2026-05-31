@@ -21,7 +21,7 @@ class CCK_Rule_Font extends CCK_Rule {
 	}
 
 	public function get_name(): string {
-		return __( '<font> tags', 'content-cleanup-kit' );
+		return __( 'Remove deprecated <font> tags', 'content-cleanup-kit' );
 	}
 
 	public function get_description(): string {

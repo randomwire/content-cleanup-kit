@@ -22,7 +22,7 @@ class CCK_Rule_Underline extends CCK_Rule {
 	}
 
 	public function get_name(): string {
-		return __( '<u> underline', 'content-cleanup-kit' );
+		return __( 'Underline <u> in body text', 'content-cleanup-kit' );
 	}
 
 	public function get_description(): string {
