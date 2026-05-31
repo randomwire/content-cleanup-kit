@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Milestone 3 (links & inline styles)
+
+Nine new rules plus the first per-rule fix-strategy settings:
+
+- **Links (SPEC §3.3):** unsafe `target="_blank"` (auto — choose *add
+  rel="noreferrer noopener"* or *remove target* in Settings); http→https
+  internal links; absolute internal links → root-relative; broken internal
+  links (review-only, checked against the database).
+- **Inline styles (SPEC §3.5):** junk copy-paste spans (strip wrappers whose
+  style is only box-sizing/margin/padding noise); inline `line-height` (removed,
+  dropping the style attribute if it empties); arbitrary `color` (review-only,
+  excludes background-color); inline `font-size` (review-only);
+  `<p><small>` → `<p class="has-small-font-size">`.
+- **Per-rule options:** rules can now expose configurable fix strategies via
+  `get_options_schema()`; surfaced in the Settings rule table and passed to the
+  Fixer per rule. First user: the `target="_blank"` strategy.
+
 ### Fixed
 
 - Review Queue post titles showing raw HTML entities (e.g. `&#8230;`, `&#8217;`)

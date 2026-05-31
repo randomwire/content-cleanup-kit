@@ -60,6 +60,19 @@ abstract class CCK_Rule {
 	abstract public function detect( string $content, WP_Post $post ): array;
 
 	/**
+	 * Per-rule fix options exposed in Settings.
+	 *
+	 * Returns an associative array: option key => definition, where a definition
+	 * is [ 'label' => string, 'type' => 'select', 'choices' => [ value => label ],
+	 * 'default' => value ]. Empty means the rule has no configurable options.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	public function get_options_schema(): array {
+		return array();
+	}
+
+	/**
 	 * Apply the fix to a post's content and return the modified content.
 	 *
 	 * Returns null when the rule is not auto-fixable (review-only), or the

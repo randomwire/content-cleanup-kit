@@ -42,7 +42,7 @@ class CCK_Fixer {
 				continue;
 			}
 
-			$fixed = $rule->fix( $content, $opts );
+			$fixed = $rule->fix( $content, CCK_Settings::get_rule_options( $rule_id ) );
 			if ( null !== $fixed && $fixed !== $content ) {
 				$content   = $fixed;
 				$applied[] = $rule_id;
@@ -102,7 +102,7 @@ class CCK_Fixer {
 			if ( ! $rule ) {
 				continue;
 			}
-			$fixed = $rule->fix( $after, array() );
+			$fixed = $rule->fix( $after, CCK_Settings::get_rule_options( $rule_id ) );
 			if ( null !== $fixed ) {
 				$after = $fixed;
 			}

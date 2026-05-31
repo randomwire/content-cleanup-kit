@@ -1123,3 +1123,7 @@ body.cck-modal-open {
 .cck-checkbox { display: inline-block; margin: 2px 0; }
 .cck-rules-table { margin-top: 8px; max-width: 980px; }
 .cck-rules-table td.description { font-size: 12px; color: #50575e; }
+
+.cck-rule-options { margin-top: 6px; }
+.cck-rule-option { display: inline-block; margin: 4px 12px 0 0; font-size: 12px; }
+.cck-rule-option span { color: #1d2327; font-weight: 600; }

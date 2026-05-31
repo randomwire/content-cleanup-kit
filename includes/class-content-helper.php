@@ -49,6 +49,15 @@ class CCK_Content_Helper {
 	}
 
 	/**
+	 * The current site's host (lowercased, no scheme), e.g. "example.com".
+	 * Used by the link rules to recognise internal URLs.
+	 */
+	public static function site_host(): string {
+		$host = wp_parse_url( home_url(), PHP_URL_HOST );
+		return is_string( $host ) ? strtolower( $host ) : '';
+	}
+
+	/**
 	 * Truncate a matched fragment to a short, single-line sample for display.
 	 *
 	 * @param string $fragment Matched HTML.

@@ -87,7 +87,10 @@ class CCK_Tab_Settings extends CCK_Tab {
 								<td><strong><?php echo esc_html( $rule->get_name() ); ?></strong></td>
 								<td><span class="cck-badge cck-badge-<?php echo esc_attr( $rule->get_severity() ); ?>"><?php echo esc_html( $rule->get_severity() ); ?></span></td>
 								<td><?php echo esc_html( $rule->get_auto_fixable() ); ?></td>
-								<td class="description"><?php echo esc_html( $rule->get_description() ); ?></td>
+								<td class="description">
+									<?php echo esc_html( $rule->get_description() ); ?>
+									<?php $this->render_rule_options( $rule ); ?>
+								</td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
@@ -99,6 +102,38 @@ class CCK_Tab_Settings extends CCK_Tab {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Render a rule's configurable fix options (if any) as labelled selects.
+	 */
+	private function render_rule_options( CCK_Rule $rule ): void {
+		$schema = $rule->get_options_schema();
+		if ( empty( $schema ) ) {
+			return;
+		}
+
+		$current = CCK_Settings::get_rule_options( $rule->get_id() );
+		echo '<div class="cck-rule-options">';
+		foreach ( $schema as $key => $def ) {
+			if ( ( $def['type'] ?? 'select' ) !== 'select' ) {
+				continue;
+			}
+			$field = sprintf( 'rule_options[%s][%s]', esc_attr( $rule->get_id() ), esc_attr( $key ) );
+			$value = $current[ $key ] ?? ( $def['default'] ?? '' );
+			echo '<label class="cck-rule-option"><span>' . esc_html( $def['label'] ?? $key ) . ':</span> ';
+			echo '<select name="' . $field . '">';
+			foreach ( (array) ( $def['choices'] ?? array() ) as $choice => $choice_label ) {
+				printf(
+					'<option value="%s"%s>%s</option>',
+					esc_attr( $choice ),
+					selected( (string) $value, (string) $choice, false ),
+					esc_html( $choice_label )
+				);
+			}
+			echo '</select></label>';
+		}
+		echo '</div>';
 	}
 
 	/**
@@ -123,9 +158,23 @@ class CCK_Tab_Settings extends CCK_Tab {
 		}
 
 		// Store explicit enable/disable per known rule.
-		$rules = array();
-		foreach ( array_keys( CCK_Rules::all() ) as $rule_id ) {
+		$rules           = array();
+		$posted_options  = isset( $_POST['rule_options'] ) ? (array) wp_unslash( $_POST['rule_options'] ) : array();
+		$rule_options    = array();
+
+		foreach ( CCK_Rules::all() as $rule_id => $rule ) {
 			$rules[ $rule_id ] = in_array( $rule_id, $enabled, true );
+
+			// Validate each posted option against the rule's schema (choices only).
+			$schema = $rule->get_options_schema();
+			if ( empty( $schema ) ) {
+				continue;
+			}
+			foreach ( $schema as $key => $def ) {
+				$choices  = array_keys( (array) ( $def['choices'] ?? array() ) );
+				$submitted = isset( $posted_options[ $rule_id ][ $key ] ) ? sanitize_text_field( $posted_options[ $rule_id ][ $key ] ) : '';
+				$rule_options[ $rule_id ][ $key ] = in_array( $submitted, $choices, true ) ? $submitted : ( $def['default'] ?? '' );
+			}
 		}
 
 		CCK_Settings::update(
@@ -133,6 +182,7 @@ class CCK_Tab_Settings extends CCK_Tab {
 				'post_types'    => $post_types,
 				'post_statuses' => $post_statuses,
 				'rules'         => $rules,
+				'rule_options'  => $rule_options,
 			)
 		);
 

@@ -90,6 +90,19 @@ class CCK_Rules {
 		self::register( new CCK_Rule_Empty_Heading() );
 		self::register( new CCK_Rule_Heading_Skip() );
 
+		// Links (SPEC §3.3).
+		self::register( new CCK_Rule_Link_Target_Blank() );
+		self::register( new CCK_Rule_Link_Http_Internal() );
+		self::register( new CCK_Rule_Link_Broken_Internal() );
+		self::register( new CCK_Rule_Link_Absolute_Internal() );
+
+		// Inline styles (SPEC §3.5).
+		self::register( new CCK_Rule_Style_Junk_Span() );
+		self::register( new CCK_Rule_Style_Line_Height() );
+		self::register( new CCK_Rule_Style_Color() );
+		self::register( new CCK_Rule_Style_Font_Size() );
+		self::register( new CCK_Rule_Small_Tag() );
+
 		// Further rules are added here as milestones land.
 	}
 }

@@ -24,6 +24,7 @@ class CCK_Settings {
 			'post_types'    => array( 'post' ),
 			'post_statuses' => array( 'publish' ),
 			'rules'         => array(), // id => bool; absence means "use rule default (enabled)".
+			'rule_options'  => array(), // rule id => [ option key => value ].
 		);
 	}
 
@@ -88,5 +89,27 @@ class CCK_Settings {
 	public static function is_rule_enabled( string $rule_id ): bool {
 		$rules = (array) self::get( 'rules', array() );
 		return ! array_key_exists( $rule_id, $rules ) || (bool) $rules[ $rule_id ];
+	}
+
+	/**
+	 * A rule's effective fix options: stored values merged over the rule's
+	 * schema defaults.
+	 *
+	 * @param string $rule_id Rule id.
+	 * @return array<string,mixed>
+	 */
+	public static function get_rule_options( string $rule_id ): array {
+		$all_options = (array) self::get( 'rule_options', array() );
+		$stored      = isset( $all_options[ $rule_id ] ) ? (array) $all_options[ $rule_id ] : array();
+
+		$defaults = array();
+		$rule     = CCK_Rules::get( $rule_id );
+		if ( $rule ) {
+			foreach ( $rule->get_options_schema() as $key => $def ) {
+				$defaults[ $key ] = $def['default'] ?? '';
+			}
+		}
+
+		return array_merge( $defaults, $stored );
 	}
 }
