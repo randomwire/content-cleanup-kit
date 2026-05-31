@@ -88,7 +88,7 @@
 			selectAllMatching: false,// true once user clicks "select all N matching"
 			currentFilter: 'all',
 			searchQuery: '',
-			facetValue: '',          // optional cfg.facetFilter: filter by a field value
+			facetValues: {},         // optional cfg.facetFilters: field => selected value
 			sortColumn: null,
 			sortAsc: true,
 			page: 1,
@@ -166,9 +166,14 @@
 				return predicate(item, state.rowState.get(cfg.rowKey(item)) || {});
 			});
 
-			if (cfg.facetFilter && state.facetValue) {
-				items = items.filter(function (item) {
-					return String(item[cfg.facetFilter.field]) === state.facetValue;
+			if (cfg.facetFilters) {
+				cfg.facetFilters.forEach(function (facet) {
+					const val = state.facetValues[facet.field];
+					if (val) {
+						items = items.filter(function (item) {
+							return String(item[facet.field]) === val;
+						});
+					}
 				});
 			}
 
@@ -260,22 +265,33 @@
 			let html = '<ul class="subsubsub">' + filters + '</ul>';
 
 			html += '<div class="cck-scan-toolbar-row">';
-			if (cfg.facetFilter) {
-				const field = cfg.facetFilter.field;
-				const values = [];
-				const seen = {};
-				state.items.forEach(function (item) {
-					const v = item[field];
-					if (v != null && v !== '' && !seen[v]) { seen[v] = true; values.push(String(v)); }
+			if (cfg.facetFilters) {
+				cfg.facetFilters.forEach(function (facet) {
+					const field = facet.field;
+					let values;
+					if (Array.isArray(facet.values)) {
+						// Explicit order; keep only values actually present.
+						const present = {};
+						state.items.forEach(function (item) { present[item[field]] = true; });
+						values = facet.values.filter(function (v) { return present[v]; });
+					} else {
+						const seen = {};
+						values = [];
+						state.items.forEach(function (item) {
+							const v = item[field];
+							if (v != null && v !== '' && !seen[v]) { seen[v] = true; values.push(String(v)); }
+						});
+						values.sort();
+					}
+					const allLabel = facet.allLabel || ('All ' + (facet.label || 'types'));
+					const current = state.facetValues[field] || '';
+					html += '<select class="cck-scan-facet" data-facet-field="' + escAttr(field) + '">' +
+						'<option value="">' + esc(allLabel) + '</option>' +
+						values.map(function (v) {
+							return '<option value="' + escAttr(v) + '"' + (current === String(v) ? ' selected' : '') + '>' + esc(v) + '</option>';
+						}).join('') +
+						'</select>';
 				});
-				values.sort();
-				const allLabel = cfg.facetFilter.allLabel || ('All ' + (cfg.facetFilter.label || 'types'));
-				html += '<select class="cck-scan-facet">' +
-					'<option value="">' + esc(allLabel) + '</option>' +
-					values.map(function (v) {
-						return '<option value="' + escAttr(v) + '"' + (state.facetValue === v ? ' selected' : '') + '>' + esc(v) + '</option>';
-					}).join('') +
-					'</select>';
 			}
 			if (cfg.searchableFields.length) {
 				html += '<p class="search-box">' +
@@ -308,14 +324,13 @@
 				});
 			});
 
-			const facetSelect = toolbarEl.querySelector('.cck-scan-facet');
-			if (facetSelect) {
-				facetSelect.addEventListener('change', function () {
-					state.facetValue = facetSelect.value;
+			toolbarEl.querySelectorAll('.cck-scan-facet').forEach(function (sel) {
+				sel.addEventListener('change', function () {
+					state.facetValues[sel.dataset.facetField] = sel.value;
 					state.page = 1;
 					render();
 				});
-			}
+			});
 
 			const searchInput = toolbarEl.querySelector('.cck-scan-search');
 			const searchBtn   = toolbarEl.querySelector('.cck-scan-search-btn');
@@ -686,7 +701,7 @@
 			state.counters = {};
 			state.selection.clear();
 			state.selectAllMatching = false;
-			state.facetValue = '';
+			state.facetValues = {};
 			state.page = 1;
 			state.isCancelling = false;
 			state.scanGen++;
@@ -1010,7 +1025,7 @@
 			state.rowState.clear();
 			state.selection.clear();
 			state.applyQueue = [];
-			state.facetValue = '';
+			state.facetValues = {};
 			containers.results.style.display = 'none';
 			containers.progress.style.display = 'none';
 			startBtn.disabled = false;

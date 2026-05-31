@@ -80,7 +80,10 @@
 			{ key: 'error', label: 'Errors', predicate: function (f) { return !!f._error; } },
 		],
 
-		facetFilter: { field: 'rule_name', label: 'issues', allLabel: 'All issue types' },
+		facetFilters: [
+			{ field: 'rule_name', label: 'issues', allLabel: 'All issue types' },
+			{ field: 'severity', label: 'severities', allLabel: 'All severities', values: ['critical', 'warning', 'info'] },
+		],
 
 		searchableFields: ['post_title', 'rule_name', 'severity', 'sample'],
 

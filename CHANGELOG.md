@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Review Queue: filter the results table by issue type via a dropdown in the
-  toolbar, alongside the existing status tabs and search. Implemented as a
-  generic `facetFilter` option in the shared scan-UI engine.
+- Review Queue: filter the results table by **issue type** and by **severity**
+  via dropdowns in the toolbar, alongside the existing status tabs and search
+  (all combine). Implemented as a generic, multi-facet `facetFilters` option in
+  the shared scan-UI engine (supports an explicit value order, used to keep
+  severity as critical → warning → info).
 
 ### Added — Milestone 5 (external resources & accessibility)
 
