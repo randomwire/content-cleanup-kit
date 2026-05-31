@@ -31,6 +31,7 @@ class CCK_Tab_Settings extends CCK_Tab {
 		$saved         = isset( $_GET['cck_saved'] ) && '1' === $_GET['cck_saved']; // phpcs:ignore WordPress.Security.NonceVerification
 		$post_types    = CCK_Settings::get_post_types();
 		$post_statuses = CCK_Settings::get_post_statuses();
+		$excluded_ids  = CCK_Settings::get_excluded_post_ids();
 		?>
 		<div class="cck-panel">
 			<h2 class="cck-panel-title"><?php esc_html_e( 'Settings', 'content-cleanup-kit' ); ?></h2>
@@ -65,6 +66,12 @@ class CCK_Tab_Settings extends CCK_Tab {
 						<?php echo esc_html( $status ); ?>
 					</label><br />
 				<?php endforeach; ?>
+
+				<h3><?php esc_html_e( 'Excluded posts', 'content-cleanup-kit' ); ?></h3>
+				<p class="description">
+					<?php esc_html_e( 'Post IDs to skip in every scan (one per line, or comma/space separated).', 'content-cleanup-kit' ); ?>
+				</p>
+				<textarea name="excluded_post_ids" rows="3" class="large-text code" placeholder="e.g. 1121, 783"><?php echo esc_textarea( implode( ", ", $excluded_ids ) ); ?></textarea>
 
 				<h3><?php esc_html_e( 'Rules', 'content-cleanup-kit' ); ?></h3>
 				<table class="widefat striped cck-rules-table">
@@ -157,6 +164,13 @@ class CCK_Tab_Settings extends CCK_Tab {
 			$post_statuses = array( 'publish' );
 		}
 
+		// Excluded post IDs: accept newlines, commas, or spaces between numbers.
+		$excluded_post_ids = array();
+		if ( isset( $_POST['excluded_post_ids'] ) ) {
+			$tokens            = preg_split( '/[\s,]+/', (string) wp_unslash( $_POST['excluded_post_ids'] ) );
+			$excluded_post_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $tokens ) ) ) );
+		}
+
 		// Store explicit enable/disable per known rule.
 		$rules           = array();
 		$posted_options  = isset( $_POST['rule_options'] ) ? (array) wp_unslash( $_POST['rule_options'] ) : array();
@@ -179,10 +193,11 @@ class CCK_Tab_Settings extends CCK_Tab {
 
 		CCK_Settings::update(
 			array(
-				'post_types'    => $post_types,
-				'post_statuses' => $post_statuses,
-				'rules'         => $rules,
-				'rule_options'  => $rule_options,
+				'post_types'        => $post_types,
+				'post_statuses'     => $post_statuses,
+				'rules'             => $rules,
+				'rule_options'      => $rule_options,
+				'excluded_post_ids' => $excluded_post_ids,
 			)
 		);
 

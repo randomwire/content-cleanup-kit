@@ -23,8 +23,9 @@ class CCK_Settings {
 		return array(
 			'post_types'    => array( 'post' ),
 			'post_statuses' => array( 'publish' ),
-			'rules'         => array(), // id => bool; absence means "use rule default (enabled)".
-			'rule_options'  => array(), // rule id => [ option key => value ].
+			'rules'             => array(), // id => bool; absence means "use rule default (enabled)".
+			'rule_options'      => array(), // rule id => [ option key => value ].
+			'excluded_post_ids' => array(), // post IDs to skip in every scan.
 		);
 	}
 
@@ -60,6 +61,17 @@ class CCK_Settings {
 	 */
 	public static function update( array $new ): void {
 		update_option( self::OPTION, array_merge( self::defaults(), $new ) );
+	}
+
+	/**
+	 * Post IDs the user has chosen to exclude from all scanning.
+	 *
+	 * @return int[]
+	 */
+	public static function get_excluded_post_ids(): array {
+		$ids = (array) self::get( 'excluded_post_ids', array() );
+		$ids = array_filter( array_map( 'absint', $ids ) );
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**

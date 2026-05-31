@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings: **exclude specific post IDs** from all scans (a safe list — one per
+  line or comma/space separated).
+- CSV export: date-stamped filename (`content-cleanup-YYYY-MM-DD.csv`) and a new
+  **Status** column (pending / fixed / error) reflecting what's been applied.
 - Scan Content: **select all matching items across every page**. Ticking the
   header checkbox now offers a banner — "All N on this page are selected. Select
   all M matching items" — that selects every auto-fixable finding matching the

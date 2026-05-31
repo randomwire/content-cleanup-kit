@@ -21,7 +21,7 @@ class CCK_Scanner {
 	 * @return array<string,mixed>
 	 */
 	protected function query_args(): array {
-		return array(
+		$args = array(
 			'post_type'        => CCK_Settings::get_post_types(),
 			'post_status'      => CCK_Settings::get_post_statuses(),
 			'fields'           => 'ids',
@@ -30,6 +30,13 @@ class CCK_Scanner {
 			'suppress_filters' => false,
 			'no_found_rows'    => true,
 		);
+
+		$excluded = CCK_Settings::get_excluded_post_ids();
+		if ( $excluded ) {
+			$args['post__not_in'] = $excluded;
+		}
+
+		return $args;
 	}
 
 	/**

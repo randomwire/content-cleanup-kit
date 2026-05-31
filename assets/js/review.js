@@ -157,10 +157,17 @@
 		perRowApplyLabel: 'Apply',
 
 		csvExport: {
-			filename: function () { return 'content-cleanup-findings.csv'; },
-			columns: ['Post ID', 'Post Title', 'Edit Link', 'Rule', 'Severity', 'Auto-fixable', 'Count', 'Sample'],
+			filename: function () {
+				const d = new Date();
+				const stamp = d.getFullYear() + '-' +
+					String(d.getMonth() + 1).padStart(2, '0') + '-' +
+					String(d.getDate()).padStart(2, '0');
+				return 'content-cleanup-' + stamp + '.csv';
+			},
+			columns: ['Post ID', 'Post Title', 'Edit Link', 'Rule', 'Severity', 'Auto-fixable', 'Count', 'Status', 'Sample'],
 			row: function (f) {
-				return [f.post_id, f.post_title, f.edit_link, f.rule_name, f.severity, f.auto_fixable, f.count, f.sample];
+				const status = f._applied ? 'fixed' : (f._error ? 'error' : 'pending');
+				return [f.post_id, f.post_title, f.edit_link, f.rule_name, f.severity, f.auto_fixable, f.count, status, f.sample];
 			},
 		},
 
