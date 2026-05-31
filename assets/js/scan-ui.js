@@ -88,6 +88,7 @@
 			selectAllMatching: false,// true once user clicks "select all N matching"
 			currentFilter: 'all',
 			searchQuery: '',
+			facetValue: '',          // optional cfg.facetFilter: filter by a field value
 			sortColumn: null,
 			sortAsc: true,
 			page: 1,
@@ -164,6 +165,12 @@
 			let items = state.items.filter(function (item) {
 				return predicate(item, state.rowState.get(cfg.rowKey(item)) || {});
 			});
+
+			if (cfg.facetFilter && state.facetValue) {
+				items = items.filter(function (item) {
+					return String(item[cfg.facetFilter.field]) === state.facetValue;
+				});
+			}
 
 			if (state.searchQuery && cfg.searchableFields.length) {
 				const q = state.searchQuery.toLowerCase();
@@ -253,6 +260,23 @@
 			let html = '<ul class="subsubsub">' + filters + '</ul>';
 
 			html += '<div class="cck-scan-toolbar-row">';
+			if (cfg.facetFilter) {
+				const field = cfg.facetFilter.field;
+				const values = [];
+				const seen = {};
+				state.items.forEach(function (item) {
+					const v = item[field];
+					if (v != null && v !== '' && !seen[v]) { seen[v] = true; values.push(String(v)); }
+				});
+				values.sort();
+				const allLabel = cfg.facetFilter.allLabel || ('All ' + (cfg.facetFilter.label || 'types'));
+				html += '<select class="cck-scan-facet">' +
+					'<option value="">' + esc(allLabel) + '</option>' +
+					values.map(function (v) {
+						return '<option value="' + escAttr(v) + '"' + (state.facetValue === v ? ' selected' : '') + '>' + esc(v) + '</option>';
+					}).join('') +
+					'</select>';
+			}
 			if (cfg.searchableFields.length) {
 				html += '<p class="search-box">' +
 					'<input type="search" class="cck-scan-search" value="' + escAttr(state.searchQuery) + '" placeholder="Search…"> ' +
@@ -283,6 +307,15 @@
 					render();
 				});
 			});
+
+			const facetSelect = toolbarEl.querySelector('.cck-scan-facet');
+			if (facetSelect) {
+				facetSelect.addEventListener('change', function () {
+					state.facetValue = facetSelect.value;
+					state.page = 1;
+					render();
+				});
+			}
 
 			const searchInput = toolbarEl.querySelector('.cck-scan-search');
 			const searchBtn   = toolbarEl.querySelector('.cck-scan-search-btn');
@@ -653,6 +686,7 @@
 			state.counters = {};
 			state.selection.clear();
 			state.selectAllMatching = false;
+			state.facetValue = '';
 			state.page = 1;
 			state.isCancelling = false;
 			state.scanGen++;
@@ -976,6 +1010,7 @@
 			state.rowState.clear();
 			state.selection.clear();
 			state.applyQueue = [];
+			state.facetValue = '';
 			containers.results.style.display = 'none';
 			containers.progress.style.display = 'none';
 			startBtn.disabled = false;

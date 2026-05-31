@@ -1135,3 +1135,6 @@ body.cck-modal-open {
 .cck-rule-options { margin-top: 6px; }
 .cck-rule-option { display: inline-block; margin: 4px 12px 0 0; font-size: 12px; }
 .cck-rule-option span { color: #1d2327; font-weight: 600; }
+
+/* Issue-type facet dropdown in the results toolbar. */
+.cck-scan-facet { margin-right: 8px; max-width: 280px; }

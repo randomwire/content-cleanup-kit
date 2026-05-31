@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Review Queue: filter the results table by issue type via a dropdown in the
+  toolbar, alongside the existing status tabs and search. Implemented as a
+  generic `facetFilter` option in the shared scan-UI engine.
+
 ### Added — Milestone 5 (external resources & accessibility)
 
 Six new rules — this completes the SPEC §3 catalogue (34 rules):
