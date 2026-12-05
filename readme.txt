@@ -3,9 +3,9 @@ Contributors: randomwire
 Donate link: https://ko-fi.com/randomwire
 Tags: cleanup, html, content, accessibility, migration
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ Content inside `<code>` and `<pre>` is never modified under any circumstances. P
 By default, deleting the plugin removes everything it created — custom tables, options, stored backups, change log, scheduled events. If you want to keep your data for a later reinstall, enable **Preserve data on uninstall** in the settings before deleting.
 
 == Changelog ==
+
+= 0.3.1 =
+* Updated the bundled Plugin Update Checker library to 6.0 (newer Markdown parser for release notes, a security precaution).
+* Tested with WordPress 7.1.
 
 = 0.3.0 =
 * "Arbitrary inline colours" can now strip the colour automatically (the default) instead of only flagging it — a per-rule setting chooses Strip the colour or Flag for review only. Keeps other styles and background-color, and removes the style attribute if it empties.
